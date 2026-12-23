@@ -3,7 +3,8 @@
 
 Usage: test_shaping.py FONT.ttf   (needs: pip install uharfbuzz)
 Expected strings use one letter per character: . regular, b bold, i italic,
-z bold italic, c code, and # for a resolved (dimmed) marker.
+z bold italic, c code, and # for a resolved (dimmed) marker. In a quote (grey)
+they are q, B, I, Z, C and #.
 """
 import sys
 
@@ -37,7 +38,13 @@ CASES = [
     ("- a", "#.."),
     ("  - a", "###.."),
     ("a - b", "....."),
-    ("> q **b**", "#...##b##"),
+    ("> q **b**", "#qqq##B##"),
+    ("> *i* `c` **_z_**", "#q#I#q#C#q###Z###"),
+    ("  > q * r", "###qqqqqq"),
+    (">q", "#q"),
+    ("a > b", "....."),
+    ("- a > b", "#......"),
+    ("> " + "x " * 300, "#" + "q" * 601),
     ("(**a**), b", ".##b##...."),
     ("**a**, **b**.", "##b##..##b##."),
     ("*a* b", "#i#.."),
@@ -67,7 +74,8 @@ def main(path):
             elif RESOLVED & set(parts):
                 got += "#"
             else:
-                got += next((CODES[p] for p in parts if p in CODES), ".")
+                code = next((CODES[p] for p in parts if p in CODES), ".")
+                got += code.upper().replace(".", "q") if "q" in parts else code
         if got != want:
             failed += 1
             print(f"FAIL {text[:60]!r}\n  want {want[:60]}\n  got  {got[:60]}")

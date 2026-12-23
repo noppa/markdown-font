@@ -25,7 +25,8 @@ CHARS = [
 ]
 
 # Display styles. Every glyph exists in each of these, plus an invisible-in-
-# practice "marked" twin (.m) that is only used while the lookups are running.
+# practice "marked" twin (.m) that is only used while the lookups are running
+# and a grey "quoted" twin (.q) that is swapped in at the very end.
 STYLES = ["r", "b", "i", "bi", "code"]
 BOLD = {"r": "b", "b": "b", "i": "bi", "bi": "bi", "code": "code"}
 ITALIC = {"r": "i", "i": "i", "b": "bi", "bi": "bi", "code": "code"}
@@ -49,17 +50,18 @@ RESOLVED = {"SO", "SC", "AO", "AC", "BO", "BC", "L"}
 PALETTE = [
     (0.50, 0.53, 0.58, 1.0),   # 0: markers
     (0.50, 0.53, 0.58, 0.20),  # 1: code background
+    (0.50, 0.53, 0.58, 1.0),   # 2: quoted text
 ]
 FOREGROUND = 0xFFFF
 
 
-def name(cp, style="r", kind="", marked=False):
+def name(cp, style="r", kind="", marked=False, quoted=False):
     n = f"u{cp:04X}"
     if kind:
         n += "." + kind
     if style != "r":
         n += "." + style
-    return n + (".m" if marked else "")
+    return n + (".m" if marked else "") + (".q" if quoted else "")
 
 
 def cls(glyphs):
@@ -223,6 +225,15 @@ class Rules:
             name(c, s, k, True): name(c, style_map[s], k)
             for c, k in text for s in STYLES}))
 
+    def quote(self):
+        """Grey out the rest of a quote line. Runs last, on the final styles."""
+        grey = {name(c, s, k): name(c, s, k, quoted=True)
+                for c, k in self.items if (c, k) != (0x3E, "L") for s in STYLES}
+        to_grey = self.single("to_quoted", grey)
+        self.chain("quote", [
+            f"sub {cls([name(0x3E, kind='L'), *grey.values()])} "
+            f"{cls(grey)}' lookup {to_grey};"])
+
     def build(self):
         self.line_starts()
         self.tokenize_code()
@@ -233,6 +244,7 @@ class Rules:
         self.span("under2", UNDER, True, BOLD)
         self.span("star1", STAR, False, ITALIC)
         self.span("under1", UNDER, False, ITALIC)
+        self.quote()
         feature = "\n".join(f"  lookup {p};" for p in self.passes)
         return ("languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n"
                 + "\n".join(self.out)
@@ -295,15 +307,20 @@ def build(args):
             # Transient only, never displayed; blank keeps them nearly free.
             t = name(cp, style, kind, True)
             glyphs[t], widths[t] = empty, width
+            q = name(cp, style, kind, quoted=True)
+            glyphs[q], widths[q] = glyph, width
             if kind in RESOLVED and cp != 0x20:
                 # Layers must not be colour glyphs themselves, so use a copy.
                 ink = f"ink.{base}"
                 glyphs[ink], widths[ink] = glyph, width
-                colr[n] = [(ink, 0)]
+                colr[n] = colr[q] = [(ink, 0)]
             elif bg:
                 ink = f"ink.{base}"
                 glyphs[ink], widths[ink] = glyph, width
                 colr[n] = [(bg, 1), (ink, FOREGROUND)]
+                colr[q] = [(bg, 1), (ink, 2)]
+            elif cp not in (0x20, 0xA0):
+                colr[q] = [(base, 2)]
 
     assert len(glyphs) < 65536
     fb = FontBuilder(upem, isTTF=True)

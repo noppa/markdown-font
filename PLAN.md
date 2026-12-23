@@ -22,13 +22,16 @@ italic, code). Generated GSUB lookups swap between them:
      closer after it
    - left to right (chaining context): unmark it unless an opener precedes it
    - swap marked glyphs to the new style
+5. Quotes: everything after a line-start `>` turns grey, keeping its style. This
+   runs last, so it only needs one extra copy of each finished glyph.
 
 The two passes match pairs at any distance, so there is no length limit and
 unclosed markers do nothing. Dimmed markers and the code background are COLR v0
 layers; the colours can be changed with CSS `@font-palette-values`.
 
-About 350 characters become about 4300 glyphs (the limit is 65535), at under
-60 kB per woff2.
+About 350 characters become about 6200 glyphs (the limit is 65535), at under
+75 kB per woff2. Grey quotes (2026-12-24) added 15 kB of that, and 5-12% to
+layout time in Chromium in a before/after run. The timings below predate them.
 
 ## Results
 
