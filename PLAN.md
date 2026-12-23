@@ -53,10 +53,17 @@ Time per typed character, including layout:
 | one 5000-character paragraph | **300 ms** | 9 ms |
 | the same, `white-space: pre` | 8 ms | 9 ms |
 
-Why Chromium differs: after choosing a line break it shapes again from the start
-of the new line, and the font then cannot see the opener on the previous line.
-HarfBuzz flags nearly every position as unsafe to break, so each line re-shapes
-the rest of the paragraph, which would explain the quadratic time.
+Why Chromium differs: after choosing a line break it shapes the new line again,
+and the font then sees neither the opener before it nor, on a middle line, the
+closer after it. HarfBuzz flags nearly every position as unsafe to break, which
+is what triggers this. Repeated shaping probably also explains the slow long
+paragraph, but that has not been traced.
+
+Experiment (2026-12-24, not kept): treat an unmatched `*` or `_` closer as if its
+span began at the start of the shaped text. In Chromium this restored the last
+line of a wrapped span, but not the middle lines, which contain no marker at all.
+It also styles everything before a stray closer (`A stray closer* here`), in
+Firefox too, and cannot work for backticks, which look the same on both ends.
 
 With the proportional font a wrapped bold line can also overflow the field
 slightly in Chromium. Not seen with the monospace font, where all styles have
@@ -80,8 +87,8 @@ equal widths.
 - `*single*` is italic, as in CommonMark (decided 2026-12-23). A variant where
   it was bold existed in the first prototype and has been removed.
 - Soft wraps: recommend `white-space: pre` and leave it at that. The line is
-  shaped again without its context, which a font cannot work around as far as
-  we know. The demo has wrapping off.
+  shaped again without its context, which a font can only partly work around
+  (see the experiment above). The demo has wrapping off.
 
 ## Possible next steps
 
