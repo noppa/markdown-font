@@ -4,6 +4,8 @@ Font with built-in markdown formatting. Set it as the `font-family` of a plain
 `<textarea>` and `**bold**`, `*italic*` / `_italic_`, `` `code` `` and `# headings` are styled
 as you type, without JavaScript. The markers stay visible, but dimmed.
 
+![A plain textarea showing formatted markdown](screenshot.png)
+
 Status: working prototype. Open `index.html` to try it. See [PLAN.md](PLAN.md)
 for how it works, browser results and known limitations.
 

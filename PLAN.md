@@ -81,7 +81,7 @@ equal widths.
   it was bold existed in the first prototype and has been removed.
 - Soft wraps: recommend `white-space: pre` and leave it at that. The line is
   shaped again without its context, which a font cannot work around as far as
-  we know. The demo has wrapping off by default.
+  we know. The demo has wrapping off.
 
 ## Possible next steps
 
