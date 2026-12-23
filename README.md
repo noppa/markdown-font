@@ -7,6 +7,16 @@ as you type, without JavaScript. The markers stay visible, but dimmed.
 Status: working prototype. Open `index.html` to try it. See [PLAN.md](PLAN.md)
 for how it works, browser results and known limitations.
 
+## Use
+
+    @font-face { font-family: "Markdown Sans"; src: url(MarkdownSans.woff2); }
+    textarea { font-family: "Markdown Sans", sans-serif; white-space: pre; }
+
+`white-space: pre` turns off line wrapping and is recommended: in Chrome and
+Safari, a bold or italic span that wraps loses its styling after the first line,
+and in Chrome very long wrapped paragraphs are slow to type in. Firefox has
+neither problem.
+
 ## Build
 
     pip install fonttools brotli uharfbuzz

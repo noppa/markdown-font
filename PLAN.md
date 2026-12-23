@@ -5,7 +5,7 @@ gets live formatting from `font-family` alone. Markers stay visible.
 Inspiration: [FontWithASyntaxHighlighter](https://github.com/hlotvonen/FontWithASyntaxHighlighter).
 
 **Verdict (2026-12-23): feasible.** One real limitation: in Chromium, a span
-that soft-wraps loses its styling after the first line.
+that soft-wraps loses its styling after the first line. Safari has it too.
 
 ## How it works
 
@@ -32,7 +32,9 @@ About 350 characters become about 4300 glyphs (the limit is 65535), at under
 
 ## Results
 
-Tested with HarfBuzz 15.0, Chromium 159 and Firefox 162 on Linux.
+Tested with HarfBuzz 15.0, Chromium 159 and Firefox 162 on Linux. Oskari tested
+Safari by hand: styling works, and soft wraps have the same problem as in
+Chromium. `white-space: pre` and typing speed were not checked separately there.
 
 | | Chromium | Firefox |
 |---|---|---|
@@ -69,9 +71,6 @@ equal widths.
 
 ## Not done yet
 
-- Safari and anything else on CoreText is **untested**; it does not use
-  HarfBuzz. The local WebKit build did not start (missing library). Reverse
-  chaining support is the thing to check.
 - Kerning, combining marks and the source fonts' own features are dropped.
 - Latin only.
 - No strikethrough, links or `***` that is both opener and closer.
@@ -80,11 +79,11 @@ equal widths.
 
 - `*single*` is italic, as in CommonMark (decided 2026-12-23). A variant where
   it was bold existed in the first prototype and has been removed.
+- Soft wraps: recommend `white-space: pre` and leave it at that. The line is
+  shaped again without its context, which a font cannot work around as far as
+  we know. The demo has wrapping off by default.
 
-## Next steps
+## Possible next steps
 
-1. Manual testing by Oskari, including Safari.
-2. Decide what to do about Chromium soft wraps: accept it, or recommend
-   `white-space: pre` where that suits.
-3. Strikethrough and links.
-4. Restore kerning for the proportional font.
+1. Strikethrough and links.
+2. Restore kerning for the proportional font.

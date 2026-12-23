@@ -9,12 +9,13 @@
   :root { color-scheme: light dark; font-family: "Markdown Sans", sans-serif; }
   body { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
   textarea { box-sizing: border-box; width: 100%; height: 30rem; padding: 1rem;
-    font: 1.1rem/1.6 "Markdown Sans", sans-serif; }
+    font: 1.1rem/1.6 "Markdown Sans", sans-serif; white-space: pre; }
   label { margin-right: 1.5rem; }
 </style>
 <p>This is a plain <code>&lt;textarea&gt;</code>. The formatting comes from the font alone.</p>
 <p>
   <label>Font <select id="face"><option>Sans<option>Mono</select></label>
+  <label><input type="checkbox" id="wrap"> Wrap lines (long spans lose their styling in Chrome and Safari)</label>
 </p>
 <textarea id="text" spellcheck="false"># A heading with _italics_ and `code`
 
@@ -28,8 +29,8 @@ Some **bold text**, some _italic text_, and **bold with _both_ inside**. A singl
 
 A long paragraph where **the bold span is long enough that it has to wrap over several lines of the text field, which is the interesting case for browsers because they shape text again around the line breaks, and so the span may be cut** and then regular text again.</textarea>
 <script>
-  const update = () => { text.style.fontFamily = `"Markdown ${face.value}", monospace`; };
-  face.onchange = update;
+  const update = () => { text.style.fontFamily = `"Markdown ${face.value}", monospace`; text.style.whiteSpace = wrap.checked ? "pre-wrap" : "pre"; };
+  face.onchange = wrap.onchange = update;
   update();
 </script>
 </html>
