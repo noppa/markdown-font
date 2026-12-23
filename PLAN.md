@@ -1,0 +1,90 @@
+# Plan and experiment log
+
+Goal: a font that formats markdown on its own, so that a plain web text field
+gets live formatting from `font-family` alone. Markers stay visible.
+Inspiration: [FontWithASyntaxHighlighter](https://github.com/hlotvonen/FontWithASyntaxHighlighter).
+
+**Verdict (2026-12-23): feasible.** One real limitation: in Chromium, a span
+that soft-wraps loses its styling after the first line.
+
+## How it works
+
+The font holds every character in five styles (regular, bold, italic, bold
+italic, code). Generated GSUB lookups swap between them:
+
+1. Line starts: `#` headings, `-` `*` `+` bullets, `>` quotes, indentation.
+2. Backticks. Code is resolved first, so markers inside it are inert.
+3. Runs of `*` and `_` are classified as can-open / can-close using
+   CommonMark's flanking rules (simplified). This leaves `snake_case` and
+   `2 * 3` alone.
+4. For each of `**`, `__`, `*`, `_`:
+   - right to left (reverse chaining, GSUB type 8): mark all text that has a
+     closer after it
+   - left to right (chaining context): unmark it unless an opener precedes it
+   - swap marked glyphs to the new style
+
+The two passes match pairs at any distance, so there is no length limit and
+unclosed markers do nothing. Dimmed markers and the code background are COLR v0
+layers; the colours can be changed with CSS `@font-palette-values`.
+
+About 350 characters become about 4300 glyphs (the limit is 65535), at under
+60 kB per woff2.
+
+## Results
+
+Tested with HarfBuzz 15.0, Chromium 159 and Firefox 162 on Linux.
+
+| | Chromium | Firefox |
+|---|---|---|
+| Styling in a `<textarea>` | works | works |
+| Span across soft wraps | **lost after the first line** | works |
+| Same with `white-space: pre` | works | works |
+| With `letter-spacing` | works (needs `rclt`, not only `calt`) | works |
+| Span containing an emoji | not styled | not styled |
+
+Time per typed character, including layout:
+
+| Document | Chromium | Firefox |
+|---|---|---|
+| 100 paragraphs of 500 characters | 5 ms | 24 ms |
+| 1000 lines of 63 characters | 1.2 ms | 30 ms |
+| one 5000-character paragraph | **300 ms** | 9 ms |
+| the same, `white-space: pre` | 8 ms | 9 ms |
+
+Why Chromium differs: after choosing a line break it shapes again from the start
+of the new line, and the font then cannot see the opener on the previous line.
+HarfBuzz flags nearly every position as unsafe to break, so each line re-shapes
+the rest of the paragraph, which would explain the quadratic time.
+
+With the proportional font a wrapped bold line can also overflow the field
+slightly in Chromium. Not seen with the monospace font, where all styles have
+equal widths.
+
+## Limitations that come with the approach
+
+- Formatting cannot cross a line break, so no fenced code blocks.
+- Characters missing from the font fall back to another font, which ends the
+  shaping run and with it the span.
+- Headings can be bold but not taller, as the font does not control line height.
+
+## Not done yet
+
+- Safari and anything else on CoreText is **untested**; it does not use
+  HarfBuzz. The local WebKit build did not start (missing library). Reverse
+  chaining support is the thing to check.
+- Kerning, combining marks and the source fonts' own features are dropped.
+- Latin only.
+- No strikethrough, links or `***` that is both opener and closer.
+
+## Decisions
+
+- `*single*` is bold by default, as in the original idea. CommonMark says
+  italic; that is a separate build (`--star italic`).
+
+## Next steps
+
+1. Test in Safari.
+2. Decide what to do about Chromium soft wraps: accept it, or recommend
+   `white-space: pre` where that suits.
+3. Strikethrough and links.
+4. Restore kerning for the proportional font.
