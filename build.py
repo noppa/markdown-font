@@ -71,9 +71,8 @@ def cls(glyphs):
 class Rules:
     """Generates the feature code."""
 
-    def __init__(self, chars, star):
+    def __init__(self, chars):
         self.chars = chars
-        self.star = star
         self.out = []
         self.passes = []
         # (cp, kind) for everything that can appear in text
@@ -232,7 +231,7 @@ class Rules:
         self.tokenize(UNDER)
         self.span("star2", STAR, True, BOLD)
         self.span("under2", UNDER, True, BOLD)
-        self.span("star1", STAR, False, BOLD if self.star == "bold" else ITALIC)
+        self.span("star1", STAR, False, ITALIC)
         self.span("under1", UNDER, False, ITALIC)
         feature = "\n".join(f"  lookup {p};" for p in self.passes)
         return ("languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n"
@@ -277,7 +276,7 @@ def build(args):
     missing = {STAR, UNDER, TICK, HASH, 0x20, 0x5C} - set(chars)
     assert not missing, f"source fonts lack {missing}"
 
-    rules = Rules(chars, args.star)
+    rules = Rules(chars)
     empty = TTGlyphPen(None).glyph()
     glyphs, widths, colr = {".notdef": empty}, {".notdef": upem // 2}, {}
     ascent, descent = regular["hhea"].ascent, regular["hhea"].descent
@@ -340,8 +339,6 @@ if __name__ == "__main__":
     for s in ("regular", "bold", "italic", "bolditalic", "code"):
         p.add_argument("--" + s, required=True, help=f"static TTF for {s}")
     p.add_argument("--name", default="Markdown Font")
-    p.add_argument("--star", choices=["bold", "italic"], default="bold",
-                   help="what *single* asterisks mean (CommonMark: italic)")
     p.add_argument("--fea", help="also write the generated feature code here")
     p.add_argument("-o", "--output", required=True)
     build(p.parse_args())

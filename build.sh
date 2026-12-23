@@ -19,6 +19,4 @@ mono() {
     --code "$ADW/AdwaitaMono-Regular.ttf" "$@"
 }
 sans --name "Markdown Sans" -o dist/MarkdownSans.woff2
-sans --name "Markdown Sans CommonMark" --star italic -o dist/MarkdownSans-CommonMark.woff2
 mono --name "Markdown Mono" -o dist/MarkdownMono.woff2
-mono --name "Markdown Mono CommonMark" --star italic -o dist/MarkdownMono-CommonMark.woff2

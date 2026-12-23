@@ -78,12 +78,12 @@ equal widths.
 
 ## Decisions
 
-- `*single*` is bold by default, as in the original idea. CommonMark says
-  italic; that is a separate build (`--star italic`).
+- `*single*` is italic, as in CommonMark (decided 2026-12-23). A variant where
+  it was bold existed in the first prototype and has been removed.
 
 ## Next steps
 
-1. Test in Safari.
+1. Manual testing by Oskari, including Safari.
 2. Decide what to do about Chromium soft wraps: accept it, or recommend
    `white-space: pre` where that suits.
 3. Strikethrough and links.
